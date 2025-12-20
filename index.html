@@ -18,8 +18,7 @@
         @keyframes flash { 0% { background-color: rgba(255,255,255,0); } 50% { background-color: rgba(255,255,255,0.2); } 100% { background-color: rgba(255,255,255,0); } }
         * { -webkit-tap-highlight-color: transparent; user-select: none; }
         
-        /* Poprawka dla Safari i Chrome na mobile */
-        body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; }
+        body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; margin: 0; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans">
@@ -61,7 +60,7 @@
         </div>
 
         <div class="mt-4 shrink-0">
-            <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="grid grid-cols-2 gap-3 mb-4">
                 <button onclick="addWater(250)" class="bg-slate-700 py-5 rounded-[1.5rem] border-b-4 border-slate-950 active:scale-95 transition-all text-center">
                     <span class="text-2xl block">🥛</span>
                     <span class="text-[9px] font-black text-blue-300 uppercase tracking-widest">+250ml</span>
@@ -71,7 +70,19 @@
                     <span class="text-[9px] font-black text-blue-400 uppercase tracking-widest">+500ml</span>
                 </button>
             </div>
-            <button onclick="resetWater()" class="w-full text-slate-600 text-[10px] font-bold uppercase py-2 tracking-widest opacity-50 hover:opacity-100 transition-opacity">Reset Database</button>
+            
+            <button onclick="resetWater()" class="w-full text-slate-500 text-[9px] font-bold uppercase py-1 tracking-widest opacity-40 hover:opacity-100 transition-opacity">
+                Emergency Reset Database
+            </button>
+
+            <footer class="mt-2 pt-2 border-t border-slate-700/50 text-center">
+                <p class="text-[8px] text-slate-500 uppercase tracking-[0.3em]">
+                    H2O Survival OS v1.2.0 &copy; 2025
+                </p>
+                <p class="text-[7px] text-slate-600 mt-1 uppercase tracking-tighter">
+                    Designed for Bio-Survival Readiness
+                </p>
+            </footer>
         </div>
     </div>
 
@@ -89,7 +100,7 @@
             loadState();
             setInterval(gameLoop, 1000);
             document.getElementById('notifyBtn').onclick = () => {
-                Notification.requestPermission().then(perm => { if(perm === 'granted') alert("Powiadomienia gotowe!"); });
+                Notification.requestPermission().then(perm => { if(perm === 'granted') alert("System powiadomień aktywny!"); });
             };
         };
 
@@ -134,44 +145,4 @@
                     const reg = await navigator.serviceWorker.ready;
                     reg.showNotification('H2O SURVIVAL: ALARM!', {
                         body: 'Krytyczny poziom wody! Napij się natychmiast.',
-                        icon: 'https://cdn-icons-png.flaticon.com/512/3105/3105807.png',
-                        vibrate: [500, 200, 500],
-                        tag: 'h2o-critical'
-                    });
-                }
-                lastNotifyTime = now;
-            }
-        }
-
-        function addWater(amount) {
-            current = Math.min(current + amount, GOAL);
-            const container = document.getElementById('mainContainer');
-            container.classList.add('flash-active');
-            setTimeout(() => container.classList.remove('flash-active'), 300);
-            if ((current / GOAL) * 100 >= 10) document.getElementById('warningOverlay').classList.add('hidden');
-            updateUI();
-            saveState();
-        }
-
-        function saveState() {
-            localStorage.setItem('h2o_survival_state', JSON.stringify({ val: current, time: Date.now() }));
-        }
-
-        function loadState() {
-            const saved = localStorage.getItem('h2o_survival_state');
-            if (saved) {
-                const data = JSON.parse(saved);
-                const passedSec = Math.floor((Date.now() - data.time) / 1000);
-                current = Math.max(0, data.val - (passedSec * LOSS_PER_SEC));
-            }
-            updateUI();
-        }
-
-        function resetWater() { 
-            if(confirm("Czy na pewno chcesz zresetować bazę danych?")) { 
-                current = 2500; updateUI(); saveState();
-            } 
-        }
-    </script>
-</body>
-</html>
+                        icon:
