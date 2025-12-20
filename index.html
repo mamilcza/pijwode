@@ -145,4 +145,44 @@
                     const reg = await navigator.serviceWorker.ready;
                     reg.showNotification('H2O SURVIVAL: ALARM!', {
                         body: 'Krytyczny poziom wody! Napij się natychmiast.',
-                        icon:
+                        icon: 'https://cdn-icons-png.flaticon.com/512/3105/3105807.png',
+                        vibrate: [500, 200, 500],
+                        tag: 'h2o-critical'
+                    });
+                }
+                lastNotifyTime = now;
+            }
+        }
+
+        function addWater(amount) {
+            current = Math.min(current + amount, GOAL);
+            const container = document.getElementById('mainContainer');
+            container.classList.add('flash-active');
+            setTimeout(() => container.classList.remove('flash-active'), 300);
+            if ((current / GOAL) * 100 >= 10) document.getElementById('warningOverlay').classList.add('hidden');
+            updateUI();
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem('h2o_survival_state', JSON.stringify({ val: current, time: Date.now() }));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('h2o_survival_state');
+            if (saved) {
+                const data = JSON.parse(saved);
+                const passedSec = Math.floor((Date.now() - data.time) / 1000);
+                current = Math.max(0, data.val - (passedSec * LOSS_PER_SEC));
+            }
+            updateUI();
+        }
+
+        function resetWater() { 
+            if(confirm("Czy na pewno chcesz zresetować bazę danych?")) { 
+                current = 500; updateUI(); saveState();
+            } 
+        }
+    </script>
+</body>
+</html>
