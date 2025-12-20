@@ -1,15 +1,17 @@
 {
-  "name": "H2O Monitor",
-  "short_name": "Woda",
-  "start_url": ".",
+  "name": "H2O Survival Monitor",
+  "short_name": "H2O Survival",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#3b82f6",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/3105/3105807.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

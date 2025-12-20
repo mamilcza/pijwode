@@ -2,128 +2,123 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>H2O SURVIVAL - Monitor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>H2O SURVIVAL</title>
+    
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkgyTyBTdXJ2aXZhbCBNb25pdG9yIiwKICAic2hvcnRfbmFtZSI6ICJIMk8gU3Vydml2YWwiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzBmMTcyYSIsCiAgInRoZW1lX2NvbG9yIjogIzFlMjkzYiIsCiAgImljb25zIjogW3sKICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS81MTIvMzEwNS8zMTA1ODA3LnBuZyIsCiAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgfV0KfQ==">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes wave {
             0%, 100% { transform: translateX(-5%); }
             50% { transform: translateX(5%); }
         }
-        .water-animation {
-            animation: wave 3s ease-in-out infinite;
-        }
-        .transition-height {
-            transition: height 1s linear;
-        }
-        #warningOverlay {
-            backdrop-filter: blur(10px);
-        }
+        .water-animation { animation: wave 3s ease-in-out infinite; }
+        .transition-height { transition: height 1s linear; }
+        #warningOverlay { backdrop-filter: blur(10px); }
+        body { touch-action: manipulation; }
     </style>
 </head>
-<body class="bg-slate-900 font-sans antialiased text-slate-100 min-h-screen flex items-center justify-center overflow-hidden">
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center overflow-hidden">
 
     <div id="warningOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-red-950/90 hidden">
         <div class="bg-white text-red-600 p-8 rounded-[2.5rem] shadow-[0_0_50px_rgba(239,68,68,0.5)] text-center border-4 border-red-500 max-w-sm w-full">
             <span class="text-6xl animate-bounce inline-block mb-2">⚠️</span>
-            <h2 class="text-3xl font-black uppercase leading-tight italic">Odwodnienie!</h2>
-            <p class="text-slate-700 font-bold mt-2 mb-8 uppercase text-sm tracking-widest">Poziom poniżej 10%</p>
+            <h2 class="text-3xl font-black uppercase italic">Odwodnienie!</h2>
+            <p class="text-slate-700 font-bold mt-2 mb-8 uppercase text-sm tracking-widest">KRYTYCZNIE NISKI STAN</p>
             
             <div class="grid grid-cols-1 gap-4">
-                <button onclick="addWater(250)" class="bg-blue-600 hover:bg-blue-500 text-white py-5 rounded-2xl font-black text-xl shadow-lg active:scale-95 transition-all">
-                    PIJĘ 250ml 🥛
-                </button>
-                <button onclick="addWater(500)" class="bg-blue-800 hover:bg-blue-700 text-white py-5 rounded-2xl font-black text-xl shadow-lg active:scale-95 transition-all">
-                    PIJĘ 500ml 💧
-                </button>
+                <button onclick="addWater(250)" class="bg-blue-600 text-white py-5 rounded-2xl font-black text-xl shadow-lg active:scale-95 transition-all uppercase">Piję 250ml 🥛</button>
+                <button onclick="addWater(500)" class="bg-blue-800 text-white py-5 rounded-2xl font-black text-xl shadow-lg active:scale-95 transition-all uppercase">Piję 500ml 💧</button>
             </div>
-            <p class="text-slate-400 text-[10px] mt-6 uppercase tracking-widest italic">Uzupełnij płyny, aby odblokować system</p>
         </div>
     </div>
 
-    <div class="w-full max-w-md bg-slate-800 min-h-screen md:min-h-[850px] md:h-[850px] md:rounded-[3rem] shadow-2xl overflow-hidden flex flex-col p-8 border-slate-700 border-4 relative">
+    <div class="w-full max-w-md bg-slate-800 h-screen md:h-[850px] md:rounded-[3rem] shadow-2xl overflow-hidden flex flex-col p-8 border-slate-700 border-4 relative">
         
         <header class="flex justify-between items-center mb-6">
             <div>
-                <h1 class="text-2xl font-black tracking-tighter text-blue-400 italic">H2O SURVIVAL</h1>
-                <p class="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold">Bio-Monitor v1.0</p>
+                <h1 class="text-2xl font-black tracking-tighter text-blue-400 italic leading-none">H2O SURVIVAL</h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold mt-1">Bio-System Active</p>
             </div>
-            <button id="setupNotifications" class="bg-slate-700 hover:bg-slate-600 text-blue-300 w-12 h-12 rounded-2xl transition-all flex items-center justify-center shadow-lg">
-                🔔
-            </button>
+            <button id="setupNotifications" class="bg-slate-700 text-blue-300 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg active:bg-slate-600">🔔</button>
         </header>
 
         <div class="relative flex-grow flex flex-col items-center justify-center py-4">
-            <div class="relative w-64 h-full max-h-[450px] bg-slate-900 rounded-[3.5rem] border-[6px] border-slate-700 shadow-[inset_0_4px_20px_rgba(0,0,0,0.8)] overflow-hidden">
+            <div class="relative w-full max-w-[240px] h-full max-h-[480px] bg-slate-900 rounded-[3.5rem] border-[6px] border-slate-700 shadow-[inset_0_4px_20px_rgba(0,0,0,0.8)] overflow-hidden">
                 
                 <div id="waterLevel" class="absolute bottom-0 w-[140%] left-[-20%] bg-blue-500 transition-height water-animation opacity-90" style="height: 0%">
                     <div class="absolute top-0 w-full h-6 bg-blue-300 opacity-40 blur-md"></div>
                 </div>
 
-                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
-                    <span id="percentLabel" class="text-6xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">0%</span>
-                    <div class="flex items-baseline gap-1 mt-2 bg-slate-900/40 px-4 py-1 rounded-full backdrop-blur-sm">
-                        <span id="currentAmount" class="text-2xl font-bold text-blue-200 tracking-tighter">0</span>
-                        <span class="text-blue-400/50 font-bold italic text-sm">/ 2500 ml</span>
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none text-center">
+                    <span id="percentLabel" class="text-7xl font-black text-white drop-shadow-2xl">0%</span>
+                    <div class="mt-2 bg-slate-900/50 px-4 py-1 rounded-full backdrop-blur-sm border border-slate-700">
+                        <span id="currentAmount" class="text-2xl font-bold text-blue-200">0</span>
+                        <span class="text-blue-400/50 font-bold text-sm">/ 2500 ml</span>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="mt-auto grid grid-cols-2 gap-4 pb-4">
-            <button onclick="addWater(250)" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-6 rounded-[2rem] shadow-xl transition-all flex flex-col items-center border-b-4 border-slate-900">
+            <button onclick="addWater(250)" class="bg-slate-700 text-white py-6 rounded-[2rem] shadow-xl active:scale-95 transition-all flex flex-col items-center border-b-4 border-slate-950">
                 <span class="text-3xl mb-1">🥛</span>
-                <span class="font-black text-xs uppercase tracking-widest text-blue-300">+250ml</span>
+                <span class="font-black text-[10px] uppercase tracking-widest text-blue-300">+250ml</span>
             </button>
-            <button onclick="addWater(500)" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-6 rounded-[2rem] shadow-xl transition-all flex flex-col items-center border-b-4 border-slate-900">
+            <button onclick="addWater(500)" class="bg-slate-700 text-white py-6 rounded-[2rem] shadow-xl active:scale-95 transition-all flex flex-col items-center border-b-4 border-slate-950">
                 <span class="text-3xl mb-1">💧</span>
-                <span class="font-black text-xs uppercase tracking-widest text-blue-400">+500ml</span>
+                <span class="font-black text-[10px] uppercase tracking-widest text-blue-400">+500ml</span>
             </button>
         </div>
 
-        <button onclick="resetWater()" class="text-slate-600 hover:text-red-500 text-[10px] font-bold uppercase tracking-[0.3em] transition-colors py-2">
-            Zresetuj dane biologiczne
-        </button>
+        <button onclick="resetWater()" class="text-slate-600 text-[10px] font-bold uppercase tracking-[0.3em] py-2">Reset Biometric Data</button>
     </div>
 
     <script>
+        // REJESTRACJA SERVICE WORKERA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log(err));
+        }
+
         const GOAL = 2500;
-        let current = 0;
+        let current = 1500;
         let lastNotify = 0;
 
         window.onload = () => {
             loadState();
-            startSystem();
+            setInterval(gameLoop, 1000);
             setupNotifications();
         };
 
-        function startSystem() {
-            setInterval(() => {
-                if (current > 0) {
-                    current -= 10;
-                    updateUI();
-                    saveState();
-                }
-                
-                const percent = (current / GOAL) * 100;
-                const overlay = document.getElementById('warningOverlay');
-                
-                // ZARZĄDZANIE OVERLAYEM
-                if (percent < 10 && current > 0) {
-                    if (overlay.classList.contains('hidden')) {
-                        overlay.classList.remove('hidden');
-                        if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
-                    }
-                } else {
-                    overlay.classList.add('hidden');
-                }
+        function gameLoop() {
+            if (current > 0) {
+                current -= 10;
+                updateUI();
+                saveState();
+            }
+            checkEmergency();
+        }
 
-                if (percent < 10 && current > 0) sendLowWaterAlert();
-            }, 1000);
+        function checkEmergency() {
+            const percent = (current / GOAL) * 100;
+            const overlay = document.getElementById('warningOverlay');
+            
+            if (percent < 10 && current > 0) {
+                if (overlay.classList.contains('hidden')) {
+                    overlay.classList.remove('hidden');
+                    if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
+                }
+                sendLowWaterAlert();
+            } else {
+                overlay.classList.add('hidden');
+            }
         }
 
         function updateUI() {
-            const percent = Math.min((current / GOAL) * 100, 100);
+            const percent = Math.max(0, Math.min((current / GOAL) * 100, 100));
             const waterEl = document.getElementById('waterLevel');
             const percentEl = document.getElementById('percentLabel');
             
@@ -131,13 +126,12 @@
             percentEl.innerText = Math.round(percent) + '%';
             document.getElementById('currentAmount').innerText = Math.floor(current);
 
-            // Kolory ostrzegawcze
             if (percent < 15) {
-                waterEl.className = 'absolute bottom-0 w-[140%] left-[-20%] bg-red-600 transition-height water-animation opacity-90';
-                percentEl.classList.add('text-red-100', 'animate-pulse');
+                waterEl.classList.add('bg-red-600');
+                waterEl.classList.remove('bg-blue-500');
             } else {
-                waterEl.className = 'absolute bottom-0 w-[140%] left-[-20%] bg-blue-500 transition-height water-animation opacity-90';
-                percentEl.classList.remove('text-red-100', 'animate-pulse');
+                waterEl.classList.add('bg-blue-500');
+                waterEl.classList.remove('bg-red-600');
             }
         }
 
@@ -145,36 +139,21 @@
             current = Math.min(current + amount, GOAL);
             updateUI();
             saveState();
-            
-            // Ukryj overlay natychmiast jeśli poziom wzrósł
-            if ((current / GOAL) * 100 >= 10) {
-                document.getElementById('warningOverlay').classList.add('hidden');
-            }
-        }
-
-        function resetWater() {
-            if(confirm("ZRESTARTOWAĆ SYMULACJĘ?")) {
-                current = 1000; // Startujemy z połową przy resecie dla testów
-                updateUI();
-                saveState();
-            }
         }
 
         function saveState() {
-            localStorage.setItem('h2o_survival_v1', JSON.stringify({
+            localStorage.setItem('h2o_survival_vfinal', JSON.stringify({
                 val: current,
                 time: Date.now()
             }));
         }
 
         function loadState() {
-            const saved = localStorage.getItem('h2o_survival_v1');
+            const saved = localStorage.getItem('h2o_survival_vfinal');
             if (saved) {
                 const data = JSON.parse(saved);
                 const passedSeconds = Math.floor((Date.now() - data.time) / 1000);
                 current = Math.max(0, data.val - passedSeconds);
-            } else {
-                current = 1500; // Domyślny start
             }
             updateUI();
         }
@@ -182,20 +161,21 @@
         function setupNotifications() {
             document.getElementById('setupNotifications').onclick = () => {
                 Notification.requestPermission().then(perm => {
-                    if(perm === 'granted') alert("System alertów aktywny!");
+                    if(perm === 'granted') alert("Alerts Online");
                 });
             };
         }
 
         function sendLowWaterAlert() {
             const now = Date.now();
-            if (Notification.permission === 'granted' && now - lastNotify > 300000) {
-                new Notification("ALARM BIOLOGICZNY", {
-                    body: "Krytyczne odwodnienie! System wymusza uzupełnienie płynów.",
-                    icon: "https://cdn-icons-png.flaticon.com/512/3105/3105807.png"
-                });
+            if (Notification.permission === 'granted' && now - lastNotify > 600000) {
+                new Notification("ALARM H2O", { body: "Krytyczny poziom nawodnienia!" });
                 lastNotify = now;
             }
+        }
+
+        function resetWater() {
+            if(confirm("RESTART?")) { current = 1500; updateUI(); saveState(); }
         }
     </script>
 </body>
